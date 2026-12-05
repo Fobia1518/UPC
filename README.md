@@ -29,6 +29,12 @@ docker compose down
 # No usar `docker compose down -v` como procedimiento habitual: borraría el volumen.
 ```
 
+**Nota:** el contenedor de base de datos se llama `upcsoft-database` (no `prueba-upc-db` como en el PDF original; decisión D-03). Para acceder a PostgreSQL:
+
+```bash
+docker compose exec database psql -U prueba -d productos_upc
+```
+
 El backend aplica las migraciones Prisma (`prisma migrate deploy`) y siembra los usuarios demo de forma idempotente **antes** de arrancar (entrypoint `backend/docker/entrypoint.sh`).
 
 ## Credenciales demo
@@ -37,6 +43,21 @@ El backend aplica las migraciones Prisma (`prisma migrate deploy`) y siembra los
 |---|---|---|
 | `admin@prueba.local` | `Admin123!` | admin (CRUD completo) |
 | `manager@prueba.local` | `Manager123!` | manager (solo GET) |
+
+**Ejemplo de login:**
+
+```bash
+curl -X GET "http://localhost:3000/auth/login?username=admin@prueba.local&password=Admin123!" \
+  -H "X-Jwt-Secret: cambia-este-secreto"
+```
+
+Respuesta:
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
 
 ## Carga inicial del CSV (comando CLI)
 
@@ -56,7 +77,7 @@ El resumen imprime leídas = cargadas + cuarentena, el desglose por motivo, los 
 
 ```bash
 cd backend
-npm.cmd test        # jest: 28 pruebas (auditoría CSV 108/12, auth, CRUD, errores 500)
+npm.cmd test        # jest: 32 pruebas (auditoría CSV 108/12, auth, CRUD, errores 500, roles)
 
 cd ../frontend
 npm.cmd test        # jest: 9 pruebas (validación de formulario y doble chequeo de UPC)
