@@ -57,6 +57,9 @@ El resumen imprime leídas = cargadas + cuarentena, el desglose por motivo, los 
 ```bash
 cd backend
 npm.cmd test        # jest: 28 pruebas (auditoría CSV 108/12, auth, CRUD, errores 500)
+
+cd ../frontend
+npm.cmd test        # jest: 9 pruebas (validación de formulario y doble chequeo de UPC)
 ```
 
 ## Desarrollo local (sin Docker)
@@ -77,7 +80,18 @@ npm.cmd test                              # pruebas unitarias
 cd frontend
 npm.cmd install
 npm.cmd run dev             # http://localhost:3001
+npm.cmd test                # pruebas unitarias de validación
 ```
+
+## Frontend (Next.js)
+
+- **Login** (`/login`): `GET /auth/login` con el header `X-Jwt-Secret`; guarda el `accessToken` en `localStorage`, muestra los 401 diferenciados («Usuario no existe» / «Contraseña incorrecta») y redirige al catálogo.
+- **Catálogo** (`/products`): tabla con descripción, UPC, categoría, subcategoría, fecha de alta y de modificación; búsqueda en vivo, estados de carga/vacío/error; el **manager solo ve «Ver»** (sin crear, editar ni eliminar).
+- **Detalle** (`/products/:id`): información completa con auditoría; acciones de editar/eliminar solo para admin.
+- **Crear/Editar** (solo admin): selects dependientes (categoría → subcategoría, al cambiar se limpia la selección), validación en el Front idéntica a la API, **doble chequeo de UPC duplicado** contra el listado completo (excluye el propio producto en edición), confirmación antes de guardar y envío de `DateAdded/AddedBy/UpdatedDate/ModifiedBy`.
+- **Eliminar** (solo admin): confirmación y `DELETE /products/:id` → `204`.
+- Cliente HTTP centralizado en `src/lib/api.ts`: `X-Jwt-Secret` en todas las peticiones, Bearer en GET/DELETE, `token` en el body de escrituras, y limpieza automática del token ante un 401.
+- Riesgo documentado (D-02): `NEXT_PUBLIC_JWT_SECRET` expone el secreto al navegador; no usar valores reales en producción.
 
 ## Estructura
 
