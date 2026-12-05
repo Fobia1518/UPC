@@ -21,6 +21,9 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3001
+# Next standalone escucha por defecto en HOSTNAME: sin esto se engancha a la
+# IP del contenedor y ni el healthcheck (127.0.0.1) ni el navegador funcionan
+ENV HOSTNAME=0.0.0.0
 
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next/standalone ./
