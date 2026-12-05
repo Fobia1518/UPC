@@ -124,9 +124,11 @@ export default function ProductsPage(): React.JSX.Element {
 
       {filtered.length === 0 ? (
         <p className="state">
-          {products.length === 0
-            ? 'No hay productos en el catálogo.'
-            : 'Ningún producto coincide con la búsqueda.'}
+          {error
+            ? 'No se pudo cargar el catálogo; revisa el mensaje anterior.'
+            : products.length === 0
+              ? 'No hay productos en el catálogo.'
+              : 'Ningún producto coincide con la búsqueda.'}
         </p>
       ) : (
         <div className="table-wrap">
