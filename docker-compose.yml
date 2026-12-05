@@ -42,6 +42,8 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
     ports:
       - "3000:3000"
+    volumes:
+      - ./data:/app/data:ro
     healthcheck:
       # node:22-slim no trae wget/curl: se usa el fetch global de Node
       test:
