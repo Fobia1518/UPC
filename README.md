@@ -40,11 +40,23 @@ El backend aplica las migraciones Prisma (`prisma migrate deploy`) y siembra los
 
 ## Carga inicial del CSV (comando CLI)
 
-La importación de `data/productos.csv` se ejecuta como **comando CLI** (decisión D-11; no hay `POST /load`) con trazabilidad completa: `120 = 108 cargados + 12 en cuarentena`, sin descartar registros silenciosamente. *Implementación: fase backend.*
+La importación de `data/productos.csv` se ejecuta como **comando CLI** (decisión D-11; no hay `POST /load`) con trazabilidad completa: `120 = 108 cargados + 12 en cuarentena`, sin descartar registros silenciosamente.
 
 ```bash
-# Dentro del contenedor backend (o en local tras `npm run build`):
-# npm run import   ← disponible cuando esté implementada la fase de importación
+# Dentro del contenedor (el CSV está montado en /app/data, solo lectura):
+docker compose exec backend node dist/import/import-cli.js data/productos.csv
+
+# O en local, tras `npm run build`:
+npm.cmd run import
+```
+
+El resumen imprime leídas = cargadas + cuarentena, el desglose por motivo, los warnings y los totales en BD. Es idempotente: un archivo con el mismo SHA-256 ya importado no se vuelve a procesar.
+
+## Pruebas unitarias
+
+```bash
+cd backend
+npm.cmd test        # jest: 28 pruebas (auditoría CSV 108/12, auth, CRUD, errores 500)
 ```
 
 ## Desarrollo local (sin Docker)
@@ -59,6 +71,7 @@ npm.cmd run db:generate     # genera el cliente Prisma
 npm.cmd run db:migrate      # aplica migraciones
 npm.cmd run build && npm.cmd run db:seed   # usuarios demo
 npm.cmd run start:dev
+npm.cmd test                              # pruebas unitarias
 
 # Front
 cd frontend
