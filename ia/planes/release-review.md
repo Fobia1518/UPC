@@ -166,9 +166,9 @@ Defectos detectados durante el QA (Fase 5) y corregidos:
 
 | Archivo | Contenido | Estado |
 |---|---|---|
-| `.env` (raíz) | `POSTGRES_*`, `DATABASE_URL`, `JWT_SECRET`, `NEXT_PUBLIC_JWT_SECRET`, `CORS_ORIGIN`, `NEXT_PUBLIC_API_URL` | Demo (D-04), trackeado a propósito |
-| `.env.example` (raíz) | Mismo contenido que `.env` | Plantilla |
-| `backend/.env` | `DATABASE_URL` de referencia | Demo (D-04) |
+| ~~`.env` (raíz)~~ | ~~`POSTGRES_*`, `DATABASE_URL`, `JWT_SECRET`, `NEXT_PUBLIC_JWT_SECRET`, `CORS_ORIGIN`, `NEXT_PUBLIC_API_URL`~~ | ~~Demo (D-04), trackeado a propósito~~ **EXCLUIDO por seguridad** |
+| `.env.example` (raíz) | Plantilla con todas las variables necesarias | Plantilla para copiar a `.env` local |
+| ~~`backend/.env`~~ | ~~`DATABASE_URL` de referencia~~ | ~~Demo (D-04)~~ **EXCLUIDO por seguridad** |
 | `frontend/.env.example` | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_JWT_SECRET` | Con riesgo D-02 documentado |
 | `.gitignore` | `.env.local`, `.env.*.local` excluidos | D-04 respetado |
 
@@ -237,7 +237,7 @@ db65881 feat(frontend): paginas de login, catalogo, detalle, alta y edicion con 
 | Verificación | Estado | Evidencia |
 |---|---|---|
 | `.env.example` presente | VERIFIED | `.env.example` (raíz) + `frontend/.env.example` |
-| `.env` demo trackeado (D-04) | VERIFIED | `.env`, `backend/.env` en Git; `.env.local` excluido en `.gitignore` |
+| ~~`.env` demo trackeado~~ (D-04 revertida) | **DESCARTADO** | `.env` y `backend/.env` excluidos del repositorio por seguridad; `.env.example` disponible como plantilla |
 | Docker Compose usa `database` (no `localhost`) | VERIFIED | `docker-compose.yml`: `DATABASE_URL=postgresql://prueba:prueba123@database:5432/productos_upc` |
 | Healthchecks en cascada | VERIFIED | database (`pg_isready`) → backend (`fetch /health`) → frontend (`fetch /`) |
 | NestJS lee variables de entorno | VERIFIED | `@nestjs/config` + `ConfigModule.forRoot()` en `app.module.ts` |

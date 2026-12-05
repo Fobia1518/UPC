@@ -42,10 +42,11 @@ Instrucción completa del responsable (aplicada en `docker-compose.yml`, Fase 2)
 
 Nota: esto sustituye al alcance «solo BD en Docker» propuesto en la Fase 1; Adminer queda fuera del alcance por simplicidad.
 
-### D-04 — `.env` en el repositorio — **APROBADA (2026-12-05): incluir `.env` demo**
+### D-04 — `.env` en el repositorio — **REVERTIDA (2026-12-05): `.env` excluido por seguridad**
 
-- Incluir `.env` con los valores demo del enunciado para que el evaluador ejecute el proyecto sin configurar nada. **Sin secretos personales ni credenciales reales.**
-- `.gitignore` deja de excluir `.env` (sigue excluyendo `.env.local`/`.env.*.local` para overrides personales). `ia/README.md` se actualiza para no contradecir esta decisión.
+- ~~Incluir `.env` con los valores demo del enunciado para que el evaluador ejecute el proyecto sin configurar nada.~~ **Descartado por seguridad**: el `.env` contiene credenciales (aunque demo) y no debe trackearse.
+- `.gitignore` excluye `.env`, `backend/.env`, `.env.local` y `.env.*.local`. El evaluador debe copiar `.env.example` a `.env` localmente.
+- `ia/README.md` y documentación actualizados para reflejar esta práctica segura.
 
 ### D-05 — Tipo físico de `UpcCode` — **APROBADA (2026-12-05): `VARCHAR(12)`**
 
@@ -97,6 +98,6 @@ Monolito modular NestJS + Next.js en **tres contenedores Docker Compose** (D-03)
 
 ## D. Riesgos residuales asumidos (patrones del PDF que sí se cumplen)
 
-Contraseña en query string (queda en logs), secreto JWT compartido con navegador (D-02, aislado en AuthService), token sin expiración (D-01), CORS abierto, `.env` demo en el repo (D-04). Descartados por decisión: borrado por GET (D-08) y detalle técnico en errores (D-15); contraseñas legibles sustituidas por bcrypt (D-07). Mitigación: documentar en README §Supuestos y defender en la entrevista; no presentar estos patrones como buena práctica de producción.
+Contraseña en query string (queda en logs), secreto JWT compartido con navegador (D-02, aislado en AuthService), token sin expiración (D-01), CORS abierto, ~~`.env` demo en el repo~~ **descartado por seguridad** (D-04 revertida). Descartados por decisión: borrado por GET (D-08) y detalle técnico en errores (D-15); contraseñas legibles sustituidas por bcrypt (D-07). Mitigación: documentar en README §Supuestos y defender en la entrevista; no presentar estos patrones como buena práctica de producción.
 
 **Fase 1 completada. Todas las decisiones están aprobadas; inicia la Fase 2 (configuración inicial) según `architecture.md` §10.**

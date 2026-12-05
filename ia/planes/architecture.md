@@ -36,7 +36,7 @@ Detalle completo, con citas, en `ia/planes/decisions.md`. Conclusión:
   4. «Todas las filas» vs unicidad → **D-06/D-12: cuarentena trazable 108/12**, sin inventar datos.
   5. Contraseñas legibles → **D-07: bcrypt** con desviación documentada.
   6. Borrado por GET con body / detalle en 500 → **D-08/D-15** (ya aplicados en la matriz).
-  7. Archivos vacíos → **D-03: compose de 3 contenedores** (database/backend/frontend, healthchecks y volumen); **D-04: `.env` demo en el repo**; README y `.gitignore` se escriben en Fase 2.
+  7. Archivos vacíos → **D-03: compose de 3 contenedores** (database/backend/frontend, healthchecks y volumen); **~~D-04: `.env` demo en el repo~~ REVERTIDA por seguridad**; README y `.gitignore` se escriben en Fase 2.
   8. Omisiones de trazabilidad del PDF (puertos, pesos, entregables): se recogen en README y `decisions.md`, sin alterar ACs.
 
 ## 3. Arquitectura aprobada (monolito modular en 3 contenedores)
@@ -174,7 +174,7 @@ DTO de escritura: `upcCode`, `categoryCode`, `subCategoryCode` obligatorios (PDF
 - **Volumen con nombre** para PostgreSQL: los datos sobreviven a `docker compose down`; nunca `down -v` como procedimiento habitual.
 - **Migraciones Prisma controladas**: un único paso previo al arranque del servidor (`prisma migrate deploy` en el entrypoint del backend), sin ejecuciones concurrentes.
 - Ejecución: `docker compose up --build` / `docker compose down`.
-- `.env` **en el repo** con los valores demo (D-04): sin secretos personales; `.gitignore` excluye `.env.local`/`.env.*.local`.
+- ~~`.env` en el repo~~ **Excluido por seguridad** (D-04 revertida): `.gitignore` excluye `.env`, `backend/.env`, `.env.local` y `.env.*.local`. Usar `.env.example` como plantilla.
 - `.env.example` se amplía: `PORT=3000`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_JWT_SECRET`, `DATABASE_URL` interno con host `database`. `JWT_EXPIRES_IN=1h` queda **marcado como NO usado** (D-01).
 - Detecciones del host: Node v26.5.0 instalado (se usa **Node 22 LTS** en Docker e imágenes, D-13; `npm.cmd` en Windows por `npm.ps1` bloqueado), Docker 29.6.1 / Compose v5.2.0 presentes, sin `.git` (repo e historial de commits incrementales: Fase 2, 15% de la nota).
 
@@ -194,6 +194,6 @@ Paralelizable: andamiaje Front ∥ Back (2); Front con mocks ∥ Backend (3→4)
 
 **Todas las decisiones D-01…D-15 están APROBADAS (2026-12-05); no quedan decisiones bloqueantes.** Detalle e instrucciones en `decisions.md` §B.
 
-Riesgos residuales asumidos y documentados (patrones pedidos por el PDF): credenciales en query string, secreto JWT en el navegador (D-02), token sin expiración (D-01), CORS abierto, `.env` demo en repo (D-04); desviaciones aprobadas: bcrypt vs contraseña legible (D-07), `DELETE` → 204 (D-08), 500 genérico (D-15), `VARCHAR(12)` (D-05), cuarentena 108/12 (D-06/D-12), CLI sin `POST /load` (D-11). Mitigación: README §Supuestos y decisiones + defensa en la entrevista; no presentar estos patrones como buena práctica de producción.
+Riesgos residuales asumidos y documentados (patrones pedidos por el PDF): credenciales en query string, secreto JWT en el navegador (D-02), token sin expiración (D-01), CORS abierto; ~~`.env` demo en repo~~ **descartado por seguridad** (D-04 revertida); desviaciones aprobadas: bcrypt vs contraseña legible (D-07), `DELETE` → 204 (D-08), 500 genérico (D-15), `VARCHAR(12)` (D-05), cuarentena 108/12 (D-06/D-12), CLI sin `POST /load` (D-11). Mitigación: README §Supuestos y decisiones + defensa en la entrevista; no presentar estos patrones como buena práctica de producción.
 
 **Se detiene aquí la fase 1. No se comienza la implementación sin aprobación explícita.**

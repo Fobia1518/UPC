@@ -194,7 +194,7 @@ Riesgos **del enunciado**, no defectos (ya documentados en la matriz y el README
 2. **Token sin expiración** (D-01): un token filtrado vale para siempre. Requisito explícito del PDF.
 3. **Contraseña en query string** en el login (PDF §9): puede quedar en logs de proxy. Requisito del PDF.
 4. **CORS abierto** a cualquier origen: la API acepta peticiones de cualquier origen (solo se listan los headers permitidos).
-5. **`.env` en el repositorio** (D-04): contiene únicamente credenciales demo; verificado que no hay secretos reales en el historial.
+5. ~~**`.env` en el repositorio** (D-04)~~ **REVERTIDO por seguridad**: el `.env` ya no se trackea; usar `.env.example` como plantilla.
 6. **`UpcCode` como `VARCHAR(12)`** (D-05): el PDF pedía campo numérico; se eligió texto para preservar ceros iniciales (12 dígitos garantizados por validación `^\d{12}$`). Decisión aprobada.
 
 ---

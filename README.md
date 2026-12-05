@@ -123,7 +123,7 @@ data/productos.csv  Fuente oficial de datos (no modificar)
 docs/               PDF de la prueba + matriz de aceptación
 ia/                 Planificación: arquitectura, decisiones, contratos, prompts
 docker-compose.yml  Orquestación de los 3 contenedores
-.env                Variables demo (incluido a propósito: decisión D-04)
+.env.example        Plantilla de variables de entorno (copiar a .env local, NO trackear)
 ```
 
 ## Supuestos y decisiones
@@ -134,6 +134,7 @@ Desviaciones respecto al PDF (aprobadas por el responsable):
 
 - **D-01** El JWT **no expira** (requisito del PDF); `JWT_EXPIRES_IN` queda documentada pero sin usar.
 - **D-02** El secreto viaja en el header `X-Jwt-Secret` y se valida/firma en un único `AuthService`. **Adaptación insegura para producción**: quien controla el header controla la firma. Riesgo asumido y documentado.
+- **D-04 REVERTIDA** ~~El `.env` demo se incluye en el repositorio~~ → **Descartado por seguridad**: el `.env` está en `.gitignore`; usar `.env.example` como plantilla.
 - **D-05** `UpcCode` es `VARCHAR(12)` (no numérico) para conservar ceros iniciales.
 - **D-07** Contraseñas con **bcrypt**; se desvía del requisito de legibilidad en BD del PDF.
 - **D-08** Borrado REST: `DELETE /products/:id` → `204` (el PDF proponía `GET /products/:id/delete`).

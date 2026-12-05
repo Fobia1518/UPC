@@ -188,6 +188,6 @@ El PDF define comportamientos que no son recomendaciones de seguridad para produ
 - ~~Eliminación mediante GET.~~ Descartada por decisión D-08 (2026-12-05): `DELETE /products/:id` → `204`.
 - ~~Devolución de detalle técnico completo en errores.~~ Descartada por decisión D-15 (2026-12-05): `500` genérico, detalle solo en logs.
 - **CORS abierto** a cualquier origen (`origin: true` en `backend/src/main.ts`; PDF §7 HU-03 nota técnica).
-- Instrucción de incluir `.env` en el repositorio para facilitar la evaluación.
+- ~~Instrucción de incluir `.env` en el repositorio~~ **Descartado por seguridad**: el `.env` ahora está en `.gitignore`. Usar `.env.example` como plantilla.
 
 Para la prueba, registrar cómo se cumplió el enunciado y qué riesgos implica. No subir secretos reales ni reutilizar credenciales personales. Documentar cualquier desviación necesaria.
