@@ -134,7 +134,7 @@ Desviaciones respecto al PDF (aprobadas por el responsable):
 
 - **D-01** El JWT **no expira** (requisito del PDF); `JWT_EXPIRES_IN` queda documentada pero sin usar.
 - **D-02** El secreto viaja en el header `X-Jwt-Secret` y se valida/firma en un único `AuthService`. **Adaptación insegura para producción**: quien controla el header controla la firma. Riesgo asumido y documentado.
-- **D-04 REVERTIDA** ~~El `.env` demo se incluye en el repositorio~~ → **Descartado por seguridad**: el `.env` está en `.gitignore`; usar `.env.example` como plantilla.
+- **D-04 REVERTIDA** ~~El `.env` demo se incluye en el repositorio~~ → **Descartado por seguridad**: El PDF §10 pedía explícitamente "incluye tu archivo `.env` en el repositorio para que el evaluador pueda levantar el proyecto sin configurar nada". Sin embargo, se decidió **NO incluir `.env`** en el repositorio por buenas prácticas de seguridad. El archivo `.env` contiene variables de entorno sensibles (credenciales de BD, secretos JWT) y no debe trackearse en Git, incluso con valores demo. El evaluador debe copiar `.env.example` a `.env` localmente antes de ejecutar `docker compose up`. Esta decisión prioriza la seguridad sobre la conveniencia.
 - **D-05** `UpcCode` es `VARCHAR(12)` (no numérico) para conservar ceros iniciales.
 - **D-07** Contraseñas con **bcrypt**; se desvía del requisito de legibilidad en BD del PDF.
 - **D-08** Borrado REST: `DELETE /products/:id` → `204` (el PDF proponía `GET /products/:id/delete`).
