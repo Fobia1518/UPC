@@ -138,7 +138,7 @@ Defectos detectados durante el QA (Fase 5) y corregidos:
 | Credenciales en query string (`GET /auth/login?username=…&password=…`) | Puede quedar en logs de proxy | PDF §9, README |
 | Secreto JWT compartido con navegador (`NEXT_PUBLIC_JWT_SECRET`) | Quien controla el bundle puede firmar tokens | D-02, README, `.env.example` |
 | Token sin expiración | Token filtrado vale para siempre | D-01, PDF §9 |
-| CORS abierto | API acepta peticiones de cualquier origen | `backend/src/main.ts` |
+| CORS abierto a cualquier origen (`origin: true`) | API acepta peticiones de cualquier origen | PDF §7 HU-03 nota técnica, README |
 
 **Conclusión:** la solución cumple el enunciado, pero **no debe considerarse segura para producción** debido a los riesgos inherentes al diseño pedido por el PDF (secreto en el navegador, token sin expiración, credenciales en query string). Estos riesgos están documentados en el README y `.env.example`.
 
