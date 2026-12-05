@@ -1,0 +1,101 @@
+# UPCSoft — Catálogo de Productos UPC
+
+Prueba técnica: aplicación full-stack que carga `data/productos.csv` en PostgreSQL y expone un CRUD de productos con autenticación JWT y roles (`admin` / `manager`).
+
+| Capa | Tecnología |
+|---|---|
+| Base de datos | PostgreSQL 16 (contenedor `database`) |
+| API | NestJS + TypeScript + Prisma (contenedor `backend`) |
+| Frontend | Next.js + React + TypeScript (contenedor `frontend`) |
+| Orquestación | Docker Compose (3 contenedores, healthchecks en cascada) |
+
+## Arranque rápido
+
+```bash
+docker compose up --build
+```
+
+| Servicio | URL | Puerto |
+|---|---|---|
+| Frontend | http://localhost:3001 | 3001 |
+| API | http://localhost:3000 | 3000 |
+| Health API | http://localhost:3000/health | 3000 |
+| PostgreSQL | `database:5432` (red interna), `localhost:5432` desde Windows | 5432 |
+
+Detener (los datos de PostgreSQL **se conservan** en el volumen `upcsoft-postgres-data`):
+
+```bash
+docker compose down
+# No usar `docker compose down -v` como procedimiento habitual: borraría el volumen.
+```
+
+El backend aplica las migraciones Prisma (`prisma migrate deploy`) y siembra los usuarios demo de forma idempotente **antes** de arrancar (entrypoint `backend/docker/entrypoint.sh`).
+
+## Credenciales demo
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `admin@prueba.local` | `Admin123!` | admin (CRUD completo) |
+| `manager@prueba.local` | `Manager123!` | manager (solo GET) |
+
+## Carga inicial del CSV (comando CLI)
+
+La importación de `data/productos.csv` se ejecuta como **comando CLI** (decisión D-11; no hay `POST /load`) con trazabilidad completa: `120 = 108 cargados + 12 en cuarentena`, sin descartar registros silenciosamente. *Implementación: fase backend.*
+
+```bash
+# Dentro del contenedor backend (o en local tras `npm run build`):
+# npm run import   ← disponible cuando esté implementada la fase de importación
+```
+
+## Desarrollo local (sin Docker)
+
+Requisitos: Node.js 22 LTS, npm (en Windows usar `npm.cmd`; `npm.ps1` puede estar bloqueado por política de ejecución).
+
+```bash
+# API ( necesita PostgreSQL en localhost:5432 o DATABASE_URL ajustada )
+cd backend
+npm.cmd install
+npm.cmd run db:generate     # genera el cliente Prisma
+npm.cmd run db:migrate      # aplica migraciones
+npm.cmd run build && npm.cmd run db:seed   # usuarios demo
+npm.cmd run start:dev
+
+# Front
+cd frontend
+npm.cmd install
+npm.cmd run dev             # http://localhost:3001
+```
+
+## Estructura
+
+```text
+backend/            NestJS + Prisma (schema, migraciones, seed, entrypoint Docker)
+frontend/           Next.js (app router en src/app)
+data/productos.csv  Fuente oficial de datos (no modificar)
+docs/               PDF de la prueba + matriz de aceptación
+ia/                 Planificación: arquitectura, decisiones, contratos, prompts
+docker-compose.yml  Orquestación de los 3 contenedores
+.env                Variables demo (incluido a propósito: decisión D-04)
+```
+
+## Supuestos y decisiones
+
+Todas las decisiones (D-01…D-15) están **aprobadas y documentadas** en [`ia/planes/decisions.md`](ia/planes/decisions.md); la arquitectura completa en [`ia/planes/architecture.md`](ia/planes/architecture.md) y los contratos exactos de la API en [`ia/planes/api-contracts.md`](ia/planes/api-contracts.md).
+
+Desviaciones respecto al PDF (aprobadas por el responsable):
+
+- **D-01** El JWT **no expira** (requisito del PDF); `JWT_EXPIRES_IN` queda documentada pero sin usar.
+- **D-02** El secreto viaja en el header `X-Jwt-Secret` y se valida/firma en un único `AuthService`. **Adaptación insegura para producción**: quien controla el header controla la firma. Riesgo asumido y documentado.
+- **D-05** `UpcCode` es `VARCHAR(12)` (no numérico) para conservar ceros iniciales.
+- **D-07** Contraseñas con **bcrypt**; se desvía del requisito de legibilidad en BD del PDF.
+- **D-08** Borrado REST: `DELETE /products/:id` → `204` (el PDF proponía `GET /products/:id/delete`).
+- **D-11** Importación por CLI; no se implementa `POST /load`.
+- **D-15** Los errores `500` devuelven una respuesta genérica; el detalle técnico queda solo en logs.
+
+Otros patrones pedidos por el enunciado que **sí se implementan** (riesgos conocidos, no recomendables para producción): credenciales en query string en el login, CORS abierto y secreto JWT compartido con el navegador.
+
+Ver también: [`docs/requirements-acceptance-checklist.md`](docs/requirements-acceptance-checklist.md) (matriz de aceptación) y [`ia/README.md`](ia/README.md) (flujo de agentes).
+
+## Licencia
+
+Apache-2.0 (ver [`LICENSE`](LICENSE)).
