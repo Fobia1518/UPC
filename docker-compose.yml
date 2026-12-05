@@ -28,6 +28,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    # Dockerfile multi-stage: build (tsc) + runner con prisma migrate deploy en el entrypoint
     container_name: upcsoft-backend
     depends_on:
       database:
@@ -42,11 +43,18 @@ services:
     ports:
       - "3000:3000"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      # node:22-slim no trae wget/curl: se usa el fetch global de Node
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
-      start_period: 20s
+      start_period: 30s
     networks:
       - upcsoft
 
@@ -54,18 +62,28 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # NEXT_PUBLIC_* se inyectan en tiempo de BUILD (Next los incrusta en el bundle)
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
+        NEXT_PUBLIC_JWT_SECRET: ${NEXT_PUBLIC_JWT_SECRET:-cambia-este-secreto}
     container_name: upcsoft-frontend
     depends_on:
       backend:
         condition: service_healthy
     environment:
-      # URL pública alcanzable desde el navegador del usuario (NO el nombre del contenedor)
+      # Complemento en runtime para el servidor (el bundle del navegador lleva el valor de build)
       NEXT_PUBLIC_API_URL: http://localhost:3000
       NEXT_PUBLIC_JWT_SECRET: ${NEXT_PUBLIC_JWT_SECRET:-cambia-este-secreto}
     ports:
       - "3001:3001"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3001 || exit 1"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
