@@ -1,0 +1,82 @@
+# Entorno de desarrollo completo — 3 contenedores (decisión D-03, aprobada 2026-12-05)
+# Uso:  docker compose up --build   |   docker compose down
+# NOTA: NO usar `docker compose down -v` como procedimiento habitual: el volumen
+# `postgres_data` conserva la BD entre arranques.
+
+services:
+  database:
+    image: postgres:16
+    container_name: upcsoft-database
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-productos_upc}
+      POSTGRES_USER: ${POSTGRES_USER:-prueba}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prueba123}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-prueba} -d ${POSTGRES_DB:-productos_upc}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - upcsoft
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: upcsoft-backend
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      # Cadena de conexión SIEMPRE con el nombre del servicio `database`, nunca localhost
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@database:5432/${POSTGRES_DB:-productos_upc}
+      PORT: "3000"
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - upcsoft
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: upcsoft-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # URL pública alcanzable desde el navegador del usuario (NO el nombre del contenedor)
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+      NEXT_PUBLIC_JWT_SECRET: ${NEXT_PUBLIC_JWT_SECRET:-cambia-este-secreto}
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - upcsoft
+
+volumes:
+  postgres_data:
+    name: upcsoft-postgres-data
+
+networks:
+  upcsoft:
+    name: upcsoft-net
