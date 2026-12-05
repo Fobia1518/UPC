@@ -1,0 +1,78 @@
+// Esquema Prisma — Catálogo de Productos UPC (decisión aprobada, ver ia/planes/architecture.md §6)
+// Nombres físicos PascalCase según el PDF; convenciones de contrato en ia/planes/api-contracts.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  CategoryCode  String       @id @db.VarChar(20)
+  subcategories Subcategory[]
+}
+
+model Subcategory {
+  SubCategoryCode String     @id @db.VarChar(30)
+  CategoryCode     String
+  Category         Category   @relation(fields: [CategoryCode], references: [CategoryCode])
+  products         Product[]
+
+  @@index([CategoryCode])
+}
+
+model Product {
+  id              Int         @id @default(autoincrement())
+  // Id original del CSV: solo trazabilidad, no único, nullable (D-10)
+  SourceId        Int?
+  UpcDescription  String      @db.VarChar(1000)
+  // VARCHAR(12): conserva ceros iniciales, validación ^\d{12}$ en API (D-05)
+  UpcCode         String      @unique @db.VarChar(12)
+  SubCategoryCode String
+  Subcategory     Subcategory @relation(fields: [SubCategoryCode], references: [SubCategoryCode])
+  // Fechas de auditoría del negocio (HU-02-AC07): sin @updatedAt automático (D-14)
+  DateAdded       DateTime    @db.Timestamptz
+  UpdatedDate     DateTime    @db.Timestamptz
+  AddedBy         String      @db.VarChar(255)
+  ModifiedBy      String      @db.VarChar(255)
+
+  @@index([SubCategoryCode])
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  Username String @unique @db.VarChar(255)
+  // bcrypt (D-07): desviación documentada frente a la legibilidad del PDF
+  Password String @db.VarChar(255)
+  Role     String @db.VarChar(20)
+}
+
+model ImportBatch {
+  id              Int               @id @default(autoincrement())
+  FileName        String            @db.VarChar(255)
+  Sha256          String            @db.VarChar(64)
+  TotalRead       Int
+  TotalLoaded     Int
+  TotalQuarantine Int
+  StartedAt       DateTime          @db.Timestamptz
+  FinishedAt      DateTime          @db.Timestamptz
+  Status          String            @db.VarChar(20)
+  quarantine      ImportQuarantine[]
+}
+
+model ImportQuarantine {
+  id         Int         @id @default(autoincrement())
+  BatchId    Int
+  Batch      ImportBatch @relation(fields: [BatchId], references: [id])
+  LineNumber Int
+  SourceId   Int?
+  RawLine    String      @db.Text
+  // Códigos de motivo separados por coma (COLUMN_COUNT, UPC_FORMAT, ...)
+  Reasons    String      @db.Text
+  Warnings   String?     @db.Text
+
+  @@index([BatchId])
+}
