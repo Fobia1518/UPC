@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import AppHeader from '../components/AppHeader';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -12,7 +13,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>
+        <AppHeader />
+        <main className="container">{children}</main>
+      </body>
     </html>
   );
 }
