@@ -9,9 +9,11 @@ build/
 .next/
 out/
 
-# Variables de entorno personales (el .env demo SÍ va al repo, decisión D-04)
+# Variables de entorno (seguridad)
+.env
 .env.local
 .env.*.local
+backend/.env
 
 # Logs
 logs/
